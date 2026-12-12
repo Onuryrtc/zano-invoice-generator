@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zano Invoice Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f1a;color:#e5e7eb;font-family:system-ui,sans-serif;padding:20px;min-height:100vh}
+.container{max-width:520px;margin:0 auto}
+h1{color:#a78bfa;text-align:center;margin-bottom:8px}
+.subtitle{text-align:center;color:#9ca3af;margin-bottom:24px;font-size:14px}
+.form{background:#1a1a2e;border-radius:16px;padding:24px;border:1px solid #2d2d4a}
+label{display:block;margin:14px 0 6px;font-size:14px;color:#d1d5db}
+input{width:100%;padding:12px 14px;background:#0f0f1a;border:1px solid #3f3f5a;border-radius:10px;color:#fff;font-size:15px}
+button{width:100%;margin-top:20px;padding:14px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+button:hover{background:#6d28d9}
+.invoice{margin-top:24px;background:#1a1a2e;border-radius:16px;padding:24px;border:1px solid #2d2d4a;display:none}
+.invoice h2{color:#a78bfa;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;margin:10px 0;font-size:15px}
+.qr{text-align:center;margin:16px 0}
+.link{background:#0f0f1a;padding:12px;border-radius:8px;word-break:break-all;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Zano Invoice</h1>
+  <p class="subtitle">Create a professional payment request</p>
+  <div class="form">
+    <label>Your Address or Alias</label>
+    <input id="addr" placeholder="Zx... or @myalias">
+    <label>Amount (ZANO)</label>
+    <input id="amount" type="number" step="0.01" placeholder="10.00">
+    <label>Description / Invoice #</label>
+    <input id="desc" placeholder="Invoice #001 - Design work">
+    <button onclick="generate()">Generate Invoice</button>
+  </div>
+  <div class="invoice" id="invoice">
+    <h2>Payment Request</h2>
+    <div class="row"><span>To:</span><span id="showAddr"></span></div>
+    <div class="row"><span>Amount:</span><span id="showAmount"></span></div>
+    <div class="row"><span>Note:</span><span id="showDesc"></span></div>
+    <div class="qr" id="qr"></div>
+    <div class="link" id="link"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function generate(){
+  const addr = document.getElementById('addr').value.trim();
+  const amount = document.getElementById('amount').value;
+  const desc = document.getElementById('desc').value.trim();
+  if(!addr || !amount) return alert('Address and amount required');
+  let uri = 'zano:action=send&address=' + encodeURIComponent(addr.replace(/^@/,''));
+  if(amount) uri += '&amount=' + amount;
+  if(desc) uri += '&comment=' + encodeURIComponent(desc);
+  document.getElementById('showAddr').textContent = addr;
+  document.getElementById('showAmount').textContent = amount + ' ZANO';
+  document.getElementById('showDesc').textContent = desc || '-';
+  document.getElementById('link').textContent = uri;
+  document.getElementById('qr').innerHTML = '';
+  new QRCode(document.getElementById('qr'), {text: uri, width: 180, height: 180});
+  document.getElementById('invoice').style.display = 'block';
+}
+</script>
+</body>
+</html>
